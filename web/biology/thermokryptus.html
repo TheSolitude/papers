@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Thermokryptus</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    div.abstract {
+      margin: 2em 2em 2em 2em;
+      text-align: left;
+      font-size: 85%;
+    }
+    div.abstract-title {
+      font-weight: bold;
+      text-align: center;
+      padding: 0;
+      margin-bottom: 0.5em;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Thermokryptus</h1>
+<div class="abstract">
+<div class="abstract-title">Abstract</div>
+<p>This report synthesizes all available data on ’Candidatus
+Thermokryptus mobilis’, an uncultured extremophile initially queried as
+an archaeon. Our deep literature and data search reveals a critical
+misclassification: ’Ca. Thermokryptus mobilis’ is not an archaeon, but a
+species of bacteria belonging to the candidate phylum ’Candidatus
+Kryptonia’<span class="citation" data-cites="ref1"></span>. This
+fundamental correction reshapes all analysis, from ecological
+comparisons to cultivation strategies.</p>
+<p>All current knowledge of this organism hinges on a single,
+high-quality Metagenome-Assembled Genome (MAG) recovered from the
+high-temperature (<span class="math inline">≥</span>70<span
+class="math inline"><sup>∘</sup></span>C), pH-neutral Great Boiling
+Spring in Nevada, USA<span class="citation" data-cites="ref2"></span>.
+The 2.4 Mbp genome suggests a motile, heterotrophic lifestyle with a
+complete TCA cycle and extensive capabilities for degrading complex
+organic matter<span class="citation" data-cites="ref1"></span>.</p>
+<p>Two findings present major strategic implications. First, the genome
+encodes a nitrous-oxide reductase (<code>nosZ</code>) but lacks other
+denitrification enzymes, pointing to a syntrophic dependency on other
+microbes—likely <em>Thermus</em> species—to complete the nitrogen
+cycle<span class="citation" data-cites="ref1"></span>. This suggests
+co-cultivation is not just a possibility, but a likely prerequisite for
+successful laboratory growth. Second, the genome indicates a capacity
+for ferric iron respiration, a trait with significant biotechnological
+potential in areas like biomining, but which also introduces risks such
+as microbially-induced corrosion in industrial settings.</p>
+<p>As it has never been cultured, all physiological and biochemical
+knowledge is based on genomic prediction, making these areas the most
+significant knowledge gaps<span class="citation"
+data-cites="ref3"></span>. Despite its "inconclusive" status in some
+databases, its unique biology and portfolio of predicted thermostable
+enzymes make ’Ca. Thermokryptus mobilis’ a high-priority target for
+bioprospecting<span class="citation" data-cites="ref4"></span>. Future
+success hinges on moving beyond single-genome predictions by pursuing
+targeted, syntrophy-aware cultivation and multi-omics approaches to
+unlock its full scientific and commercial potential.</p>
+</div>
+</header>
+<h1
+id="taxonomy-discovery-misclassification-obscures-true-bacterial-lineage">Taxonomy
+&amp; Discovery — Misclassification obscures true bacterial lineage</h1>
+<p>Initial research queries incorrectly placed <em>Thermokryptus</em>
+within the domain Archaea. A comprehensive review of all primary
+literature and database records definitively classifies it as a
+bacterium within the candidate phylum ’Candidatus Kryptonia’. This
+correction is critical for all downstream analysis, from comparative
+genomics to cultivation design.</p>
+<h2 id="first-description-naming-turns-20162025">First Description &amp;
+Naming Turns (2016–2025)</h2>
+<p>’Candidatus Thermokryptus mobilis’ was first described in
+<strong>2016</strong> by <strong>Eloe-Fadrosh et al.</strong> in the
+publication "Global metagenomic survey reveals a new bacterial candidate
+phylum in geothermal springs"<span class="citation"
+data-cites="ref5"></span>. The organism was identified through
+metagenomic sequencing of samples from <strong>Great Boiling Spring,
+Nevada, USA</strong><span class="citation" data-cites="ref2"></span>.
+Its ’Candidatus’ status signifies that it has been identified and
+characterized through genomic data but has not yet been cultured in a
+laboratory setting<span class="citation" data-cites="ref6"></span>.</p>
+<p>The name has seen some evolution in nomenclature databases. The
+SeqCode Registry lists it under the name ’<em>Kryptonium mobile</em>’.
+The phylum ’Candidatus Kryptonia’ is also referred to as ’Candidatus
+Kryptoniota’ in some records, reflecting ongoing efforts to standardize
+the naming of uncultured prokaryotic lineages<span class="citation"
+data-cites="ref7"></span><span class="citation"
+data-cites="ref2"></span>. A forthcoming publication by Oren, A. (2025)
+in the <em>International Journal of Systematic and Evolutionary
+Microbiology</em> is expected to formally notify this name as part of
+"Candidatus List No. 6"<span class="citation"
+data-cites="ref1"></span>.</p>
+<h2 id="current-database-status-table-ncbi-vs.-gtdb-vs.-lpsn">Current
+Database Status Table — NCBI vs. GTDB vs. LPSN</h2>
+<p>The recognition of ’Ca. Thermokryptus mobilis’ varies across major
+taxonomic and genomic databases. While it is present in several key
+resources, its provisional status is often highlighted, posing a
+challenge for grant proposals and formal recognition which often require
+type material.</p>
+<table>
+<caption>Current Database Status</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Database</th>
+<th style="text-align: left;">Identifier(s)</th>
+<th style="text-align: left;">Status &amp; Key Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>NCBI Taxonomy</strong></td>
+<td style="text-align: left;">1643428<span class="citation"
+data-cites="ref8"></span></td>
+<td style="text-align: left;"><strong>Inconclusive</strong>: Taxonomy
+check status is ’Inconclusive’ with a ’low_coverage’ best match,
+indicating a lack of closely related type strains<span class="citation"
+data-cites="ref4"></span>.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>NCBI Assembly</strong></td>
+<td style="text-align: left;">GCA_900070205.1 / GCF_900070205.1<span
+class="citation" data-cites="ref8"></span></td>
+<td style="text-align: left;"><strong>MAG Available</strong>: A
+Metagenome-Assembled Genome (MAG) from isolate JGI-1 is available.
+Linked to BioSample SAMN03436303 and BioProject PRJEB11785<span
+class="citation" data-cites="ref2"></span>.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>JGI IMG</strong></td>
+<td style="text-align: left;">Genome ID: 2599185253; Metagenome ID:
+3300000083</td>
+<td style="text-align: left;"><strong>Linked to Source</strong>: The
+genome is directly associated with the metagenome from Great Boiling
+Spring, NV<span class="citation" data-cites="ref8"></span>.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>LPSN</strong></td>
+<td style="text-align: left;">Phylum: Candidatus Kryptonia (record
+13964)</td>
+<td style="text-align: left;"><strong>Phylum Recognized</strong>:
+Recognizes the phylum, noting ’Candidatus Kryptoniota’ as the corrected
+name<span class="citation" data-cites="ref2"></span>. The species itself
+is not listed as having standing in nomenclature.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>SeqCode Registry</strong></td>
+<td style="text-align: left;">sc|0000027</td>
+<td style="text-align: left;"><strong>Registered</strong>: Registered as
+’<em>Kryptonium mobile</em>’, linked to GCA_900070205.1. Reports
+<strong>97.25%</strong> completeness and <strong>2.73%</strong>
+contamination.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>UCSC Genome Browser</strong></td>
+<td style="text-align: left;">GCF_900070205.1<span class="citation"
+data-cites="ref8"></span></td>
+<td style="text-align: left;"><strong>Browsable</strong>: The genome
+assembly is available for browsing via the GenArk resource<span
+class="citation" data-cites="ref8"></span>.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>EzBioCloud</strong></td>
+<td style="text-align: left;">LDXU01000006</td>
+<td style="text-align: left;"><strong>16S rRNA Entry</strong>: Contains
+an entry for the 16S rRNA sequence of ’Thermokryptus mobilis’.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Key Takeaway</strong>: The organism is well-documented in
+sequence databases but lacks formal taxonomic standing. To improve
+fundability and enable formal study, depositing an enriched culture or
+type material under the SeqCode framework is a critical next step.</p>
+<h1
+id="habitat-environmental-chemistry-neutral-ph-high-fe-springs-define-search-grid">Habitat
+&amp; Environmental Chemistry — Neutral-pH, high-Fe springs define
+search grid</h1>
+<p>’Ca. Thermokryptus mobilis’ is an extremophile, but not in the way
+typically associated with its archaeal counterparts like
+<em>Sulfolobales</em>. It thrives in high-temperature but pH-neutral
+conditions, a crucial distinction that defines its ecological niche and
+dictates future cultivation and sampling strategies.</p>
+<h2
+id="geochemical-parameter-table-great-boiling-usa-vs.-dewar-can-vs.-jinzegongxiaoshe-cn">Geochemical
+Parameter Table: Great Boiling (USA) vs. Dewar (CAN) vs.
+Jinze/Gongxiaoshe (CN)</h2>
+<p>’Ca. Thermokryptus mobilis’ has been detected in geothermal hot
+springs in the USA, Canada, and China<span class="citation"
+data-cites="ref2"></span>. The primary discovery site, Great Boiling
+Spring in Nevada, provides the most detailed environmental data.</p>
+<table>
+<caption>Geochemical Parameters</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: left;">Great Boiling Spring, Nevada, USA</th>
+<th style="text-align: left;">Other Reported Locations</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Habitat Type</strong></td>
+<td style="text-align: left;">Hot springs sediment<span class="citation"
+data-cites="ref2"></span></td>
+<td style="text-align: left;">Hot springs sediment (Dewar Creek, Jinze
+Pool, Gongxiaoshe Pool)<span class="citation"
+data-cites="ref9"></span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Coordinates</strong></td>
+<td style="text-align: left;">40.74518 N, 119.369659 W<span
+class="citation" data-cites="ref2"></span><span class="citation"
+data-cites="ref2"></span></td>
+<td style="text-align: left;">Not specified in available data.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Temperature (<span
+class="math inline"><sup>∘</sup></span>C)</strong></td>
+<td style="text-align: left;"><span class="math inline">≥</span>70<span
+class="math inline"><sup>∘</sup></span>C; spring varies from 18–80<span
+class="math inline"><sup>∘</sup></span>C<span class="citation"
+data-cites="ref10"></span></td>
+<td style="text-align: left;">High temperature assumed.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>pH</strong></td>
+<td style="text-align: left;"><strong>6.4–8.0</strong>
+(near-neutral)<span class="citation" data-cites="ref10"></span></td>
+<td style="text-align: left;">Not specified, but likely similar
+pH-neutral conditions.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Key Chemistry</strong></td>
+<td style="text-align: left;">Moderate sulphate (2–4 mM), low sulfide
+(<span class="math inline">&lt;</span>0.1 mM)</td>
+<td style="text-align: left;">Not specified.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Key Takeaway</strong>: The consistent association with
+pH-neutral, high-temperature sediments across continents suggests a
+well-defined and specialized niche. These geochemical
+fingerprints—particularly neutral pH and specific sulfur chemistry—can
+be used to triage potential sampling sites, dramatically increasing the
+efficiency of future bioprospecting expeditions.</p>
+<h2
+id="thermokryptus-vs.-sulfolobales-a-tale-of-two-thermophiles">Thermokryptus
+vs. Sulfolobales: A Tale of Two Thermophiles</h2>
+<p>When compared to the archaeal order <em>Sulfolobales</em>, the
+distinct niche of ’Ca. Thermokryptus mobilis’ becomes clear. While both
+are thermophiles, their pH tolerance is fundamentally different.
+<em>Sulfolobales</em> are classic acidophiles, thriving in extremely
+acidic (pH 1-5) and sulfur-rich environments. In contrast, ’Ca.
+Thermokryptus mobilis’ occupies a high-temperature, pH-neutral niche
+where acidophiles like <em>Sulfolobales</em> are absent<span
+class="citation" data-cites="ref2"></span>. This divergence highlights
+different evolutionary strategies for adapting to extreme heat.</p>
+<h1
+id="genomic-metabolic-blueprint-what-one-mag-tells-and-hides">Genomic
+&amp; Metabolic Blueprint — What one MAG tells (and hides)</h1>
+<p>All functional predictions for ’Ca. Thermokryptus mobilis’ derive
+from a single, high-quality Metagenome-Assembled Genome (MAG), accession
+<strong>GCF_900070205.1</strong><span class="citation"
+data-cites="ref8"></span>. While this MAG is remarkably complete, this
+single-point dependency means every prediction carries inherent risk and
+requires experimental validation.</p>
+<p>The genome is <strong>2.42 Mbp</strong> in size with a GC content of
+<strong>38.5%</strong> and is assembled into 35 scaffolds with an N50 of
+<strong>138.4 kb</strong><span class="citation"
+data-cites="ref8"></span><span class="citation"
+data-cites="ref2"></span><span class="citation"
+data-cites="ref2"></span>. The assembly, generated using Illumina GAii
+technology, is estimated to be <strong>100%</strong> complete with
+<strong>0%</strong> contamination, providing a strong foundation for
+metabolic reconstruction.</p>
+<h2
+id="core-energy-pathways-tca-aerobic-respiration-and-ferric-iron-reduction">Core
+Energy Pathways: TCA, Aerobic Respiration, and Ferric Iron
+Reduction</h2>
+<p>Genomic analysis predicts a heterotrophic or mixotrophic
+lifestyle<span class="citation" data-cites="ref5"></span>. The MAG
+contains genes for a complete tricarboxylic acid (TCA) cycle,
+Embden-Meyerhof glycolysis, and the pentose phosphate pathway,
+indicating a robust central metabolism.</p>
+<p>The genome suggests capabilities for both aerobic and anaerobic
+respiration. A key finding is the putative capacity for anaerobic
+respiration using ferric iron (Fe<span
+class="math inline"><sup>3+</sup></span>) as an electron acceptor, even
+under thermophilic conditions<span class="citation"
+data-cites="ref11"></span>. This is supported by the presence of
+numerous multi-heme c-type cytochromes, which are essential for
+extracellular electron transfer.</p>
+<h2 id="incomplete-denitrification-syntrophy-signals">Incomplete
+Denitrification &amp; Syntrophy Signals</h2>
+<p>A critical insight from the genome is its predicted role in the
+nitrogen cycle. It possesses the gene for nitrous-oxide reductase
+(<code>nosZ</code>), which catalyzes the final step of denitrification
+(N<span class="math inline"><sub>2</sub></span>O <span
+class="math inline">→</span> N<span
+class="math inline"><sub>2</sub></span>), a crucial process for closing
+the nitrogen loop and mitigating a potent greenhouse gas<span
+class="citation" data-cites="ref11"></span>.</p>
+<p>However, the genome conspicuously lacks the genes for the preceding
+steps (e.g., nitrate and nitrite reductases). This nutritional
+deficiency strongly suggests a dependency on other microbes<span
+class="citation" data-cites="ref5"></span>. Co-occurrence analysis
+points to a potential syntrophic partnership with <em>Thermus</em>
+species, which can reduce nitrate to nitrous oxide but cannot complete
+the final step to dinitrogen gas<span class="citation"
+data-cites="ref5"></span>. ’Ca. Thermokryptus mobilis’ likely consumes
+the N<span class="math inline"><sub>2</sub></span>O produced by its
+neighbors, highlighting a key ecological interaction and a critical clue
+for cultivation.</p>
+<h2
+id="crispr-cas-innovation-reverse-gyrase-as-thermophily-markers">CRISPR-Cas
+Innovation &amp; Reverse Gyrase as Thermophily Markers</h2>
+<p>The genome contains two features indicative of its adaptation to an
+extreme lifestyle. First, the presence of a <strong>reverse
+gyrase</strong> gene is a hallmark of thermophiles and
+hyperthermophiles, as this enzyme introduces positive supercoils into
+DNA to maintain stability at high temperatures<span class="citation"
+data-cites="ref11"></span>. Its presence strongly supports a
+thermophilic lifestyle<span class="citation"
+data-cites="ref11"></span>.</p>
+<p>Second, ’Ca. Thermokryptus mobilis’ possesses a novel <strong>Type
+I-B/III-A CRISPR-Cas fusion system</strong>, suggesting a unique
+evolutionary path for its defense against viruses and other mobile
+genetic elements in its hot spring environment<span class="citation"
+data-cites="ref11"></span><span class="citation"
+data-cites="ref5"></span>.</p>
+<h1
+id="cultivation-attempts-failure-modes-why-it-remains-candidatus">Cultivation
+Attempts &amp; Failure Modes — Why it remains “Candidatus”</h1>
+<p>The ’Candidatus’ designation is a direct result of the fact that ’Ca.
+Thermokryptus mobilis’ has never been successfully isolated or grown in
+a laboratory setting<span class="citation" data-cites="ref3"></span>.
+Literature and database searches reveal no documented successful
+enrichment or isolation attempts. This cultivation bottleneck is the
+single largest obstacle to verifying genomic predictions and unlocking
+its biotechnological potential.</p>
+<h2 id="why-past-attempts-likely-failed">Why Past Attempts Likely
+Failed</h2>
+<p>Based on the genomic and ecological data, previous cultivation
+efforts (if any) likely failed for two primary reasons:</p>
+<ol>
+<li><p><strong>Incorrect pH</strong>: Standard media for thermophiles
+often mimic acidic solfataric environments (pH 1-5) suitable for
+organisms like <em>Sulfolobus</em>. ’Ca. Thermokryptus mobilis’ lives in
+pH-neutral springs (pH 6.4-8.0), meaning acidified media would guarantee
+failure<span class="citation" data-cites="ref2"></span>.</p></li>
+<li><p><strong>Missing Syntrophic Partners</strong>: The organism’s
+incomplete denitrification pathway suggests it cannot grow in isolation
+on nitrate as a terminal electron acceptor. It likely requires a
+partner, such as <em>Thermus</em>, to provide the necessary nitrous
+oxide intermediate<span class="citation"
+data-cites="ref5"></span>.</p></li>
+</ol>
+<h2 id="a-genome-informed-cultivation-strategy">A Genome-Informed
+Cultivation Strategy</h2>
+<p>A successful cultivation strategy must be designed based on the
+available genomic and habitat data.</p>
+<ul>
+<li><p><strong>Media Design</strong>: Media should be buffered to a
+<strong>neutral pH (7.0-7.5)</strong> and incubated at high temperatures
+(<strong>70-80<span class="math inline"><sup>∘</sup></span>C</strong>).
+It should be supplemented with complex organic matter, as predicted for
+a heterotroph.</p></li>
+<li><p><strong>Electron Acceptors</strong>: Based on genomic
+predictions, media should include potential electron acceptors like
+<strong>ferric iron (Fe<span
+class="math inline"><sup>3+</sup></span>)</strong> or be sparged with
+<strong>nitrous oxide (N<span
+class="math inline"><sub>2</sub></span>O)</strong>.</p></li>
+<li><p><strong>Co-culture Approach</strong>: The most promising path
+forward is a <strong>co-culture strategy</strong>. Experiments should be
+designed to grow ’Ca. Thermokryptus mobilis’ alongside a known N<span
+class="math inline"><sub>2</sub></span>O-producer like <em>Thermus
+thermophilus</em> to provide the necessary metabolic intermediate for
+denitrification<span class="citation"
+data-cites="ref5"></span>.</p></li>
+</ul>
+<h1
+id="comparative-lens-convergent-thermophily-divergent-ph-strategies">Comparative
+Lens — Convergent thermophily, divergent pH strategies</h1>
+<p>Comparing ’Ca. Thermokryptus mobilis’ to members of the archaeal
+order <em>Sulfolobales</em> provides a fascinating case study in
+convergent and divergent evolution. The initial query’s premise of a
+close relationship is incorrect; this is a cross-domain comparison
+between a bacterium and an archaeal order<span class="citation"
+data-cites="ref12"></span>.</p>
+<p>Both lineages have independently evolved to thrive in
+high-temperature environments, a form of convergent evolution. The
+presence of reverse gyrase in the ’Ca. Kryptonia’ phylum, a gene often
+associated with archaea, may even suggest horizontal gene transfer
+played a role in acquiring this thermophilic trait<span class="citation"
+data-cites="ref11"></span>.</p>
+<p>However, their strategies for niche specialization have diverged
+dramatically, particularly regarding pH.</p>
+<table>
+<caption>Comparative Features</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Feature</th>
+<th style="text-align: left;"><strong>’Candidatus Thermokryptus mobilis’
+(Bacteria)</strong></th>
+<th style="text-align: left;"><strong>Sulfolobales
+(Archaea)</strong></th>
+<th style="text-align: left;"><strong>Thermus spp.
+(Bacteria)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Domain</strong></td>
+<td style="text-align: left;">Bacteria<span class="citation"
+data-cites="ref8"></span></td>
+<td style="text-align: left;">Archaea</td>
+<td style="text-align: left;">Bacteria</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Habitat pH</strong></td>
+<td style="text-align: left;"><strong>Neutral (6.4–8.0)</strong><span
+class="citation" data-cites="ref10"></span></td>
+<td style="text-align: left;"><strong>Highly Acidic (1–5)</strong></td>
+<td style="text-align: left;">Neutral to Alkaline</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Primary Metabolism</strong></td>
+<td style="text-align: left;">Heterotrophic; organic matter
+degradation<span class="citation" data-cites="ref5"></span></td>
+<td style="text-align: left;">Chemoautotrophic; sulfur/hydrogen
+oxidation</td>
+<td style="text-align: left;">Heterotrophic</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Key Niche</strong></td>
+<td style="text-align: left;">High-temp, neutral pH, syntrophic
+denitrification<span class="citation" data-cites="ref5"></span></td>
+<td style="text-align: left;">High-temp, acidic, sulfur-rich
+environments</td>
+<td style="text-align: left;">High-temp, neutral pH</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Key Takeaway</strong>: ’Ca. Thermokryptus mobilis’ and
+<em>Sulfolobales</em> are both extreme thermophiles, but they have
+colonized completely different geochemical niches. This comparison
+underscores that adaptation to high temperature can follow multiple
+evolutionary paths, leading to organisms with vastly different metabolic
+functions and pH tolerances.</p>
+<h1 id="knowledge-gaps-matrix-mapping-zero-data-zones">Knowledge Gaps
+Matrix — Mapping zero-data zones</h1>
+<p>Because all knowledge of ’Ca. Thermokryptus mobilis’ is derived from
+a single genome, significant knowledge gaps exist across all areas of
+its biology. All functional predictions are hypotheses that await
+experimental confirmation.</p>
+<ul>
+<li><p><strong>Physiology (High Risk)</strong>: There is a complete lack
+of experimental data. Its optimal growth temperature, pH range, nutrient
+requirements, oxygen tolerance, and metabolic rates are entirely unknown
+and only inferred from its genome and habitat<span class="citation"
+data-cites="ref3"></span>.</p></li>
+<li><p><strong>Biochemistry (High Risk)</strong>: The properties of its
+predicted enzymes have not been verified. The mechanisms of its unique
+predicted functions, like ferric iron respiration and the role of its
+<code>nosZ</code> enzyme, are uncharacterized. The function of a large
+number of genes annotated as ’hypothetical proteins’ is a complete
+unknown<span class="citation" data-cites="ref3"></span>.</p></li>
+<li><p><strong>Cultivation (Critical Risk)</strong>: The organism has
+never been cultured<span class="citation" data-cites="ref3"></span>. The
+specific media, co-factors, and potential microbial dependencies
+required for growth are unknown. This is the single largest bottleneck
+for all future research.</p></li>
+<li><p><strong>Ecological Interactions (Medium Risk)</strong>: While
+co-occurrence data suggests a syntrophic relationship with
+<em>Thermus</em> spp., the molecular basis of this interaction is not
+understood. Its precise contribution to biogeochemical cycles in its
+native habitat has not been experimentally confirmed.</p></li>
+</ul>
+<h1
+id="research-funding-roadmap-from-mag-to-marketable-enzymes">Research
+&amp; Funding Roadmap — From MAG to Marketable Enzymes</h1>
+<p>A multi-pronged, phased approach is required to move from genomic
+predictions to validated biology and biotechnology. This roadmap
+integrates culture-independent and culture-dependent methods to
+systematically de-risk research and build a foundation for future
+funding.</p>
+<h2 id="phase-1-validate-and-expand-genomic-foundation">Phase 1:
+Validate and Expand Genomic Foundation</h2>
+<p>The first step is to confirm the existing MAG’s findings and expand
+the genomic dataset beyond a single data point.</p>
+<ul>
+<li><p><strong>Action</strong>: Re-sample Great Boiling Spring and other
+known positive sites in Canada and China<span class="citation"
+data-cites="ref9"></span>.</p></li>
+<li><p><strong>Methods</strong>: Employ single-cell genomics (SAGs) and
+deeper metagenomic sequencing to generate independent, high-quality
+genomes.</p></li>
+<li><p><strong>Goal</strong>: De-risk the single-genome dependency and
+investigate population-level heterogeneity.</p></li>
+</ul>
+<h2 id="phase-2-targeted-cultivation-and-in-situ-validation">Phase 2:
+Targeted Cultivation and In-Situ Validation</h2>
+<p>This phase focuses on bridging the gap between prediction and
+physiology using both lab and environmental approaches.</p>
+<ul>
+<li><p><strong>Action</strong>: Design and execute targeted enrichment
+and co-culture experiments based on genomic predictions<span
+class="citation" data-cites="ref5"></span>.</p></li>
+<li><p><strong>Methods</strong>:</p>
+<ul>
+<li><p>Use neutral pH media with ferric iron or N<span
+class="math inline"><sub>2</sub></span>O as electron acceptors.</p></li>
+<li><p>Establish co-cultures with <em>Thermus</em> species.</p></li>
+<li><p>Apply CRISPR-based depletion (e.g., using Cas9 to target abundant
+competitors) to increase the relative abundance of ’Ca. Thermokryptus
+mobilis’ in enrichments.</p></li>
+<li><p>Simultaneously, use <strong>metatranscriptomics and
+metaproteomics</strong> on environmental samples to confirm which
+predicted genes are actively expressed in situ.</p></li>
+</ul></li>
+<li><p><strong>Goal</strong>: Achieve the first successful laboratory
+enrichment/isolation and validate predicted metabolic
+activities.</p></li>
+</ul>
+<h2 id="phase-3-functional-metagenomics-enzyme-prospecting">Phase 3:
+Functional Metagenomics &amp; Enzyme Prospecting</h2>
+<p>Once key metabolic pathways are validated, this phase targets the
+organism’s biotechnological potential.</p>
+<ul>
+<li><p><strong>Action</strong>: Identify genes of interest (e.g.,
+reverse gyrase, proteases, glycoside hydrolases) from the genomic
+data.</p></li>
+<li><p><strong>Methods</strong>: Synthesize candidate genes and clone
+them into a suitable expression host (e.g., <em>E. coli</em> or a
+thermophilic host like <em>Bacillus</em>) for heterologous expression
+and purification<span class="citation"
+data-cites="ref2"></span>.</p></li>
+<li><p><strong>Goal</strong>: Characterize the activity,
+thermostability, and substrate specificity of novel enzymes for
+industrial applications.</p></li>
+</ul>
+<h1
+id="biotechnological-payoffs-pitfalls-thermostable-toolkit-or-corrosion-headache">Biotechnological
+Payoffs &amp; Pitfalls — Thermostable toolkit or corrosion
+headache?</h1>
+<p>The genome of ’Ca. Thermokryptus mobilis’ represents a promising,
+untapped resource for high-temperature biotechnology. Its adaptation to
+temperatures <span class="math inline">≥</span>70<span
+class="math inline"><sup>∘</sup></span>C suggests its enzymatic
+machinery is inherently robust and stable.</p>
+<h2
+id="high-temperature-enzyme-portfolio-industrial-use-cases">High-Temperature
+Enzyme Portfolio &amp; Industrial Use Cases</h2>
+<p>Several classes of predicted enzymes hold significant commercial
+potential:</p>
+<ul>
+<li><p><strong>Glycoside Hydrolases (GHs) &amp; Proteases</strong>: A
+plethora of these enzymes are predicted in the genome. Thermostable
+versions are highly sought after for biofuel production (biomass
+saccharification), food processing, and as additives in high-temperature
+detergents<span class="citation" data-cites="ref13"></span>.</p></li>
+<li><p><strong>Reverse Gyrase</strong>: This enzyme is a valuable tool
+for molecular biology, enabling DNA manipulation and stabilization in
+high-temperature applications like PCR and DNA sequencing<span
+class="citation" data-cites="ref13"></span>.</p></li>
+<li><p><strong>Nitrous-Oxide Reductase</strong>: A thermostable
+<code>nosZ</code> could be applied in industrial bioreactors for the
+bioremediation of N<span class="math inline"><sub>2</sub></span>O, a
+potent greenhouse gas.</p></li>
+</ul>
+<h2 id="environmental-and-materials-risks">Environmental and Materials
+Risks</h2>
+<p>The predicted ability to respire ferric iron presents a dual-use
+scenario. While it could be harnessed for <strong>biomining</strong> to
+leach metals from refractory ores, it also poses a significant
+<strong>corrosion risk</strong>. If introduced into industrial systems
+like pipelines or geothermal power plants, this organism could
+accelerate the corrosion of steel and other iron-based materials, a
+critical factor to consider before any large-scale application.</p>
+<h1 id="comprehensive-bibliography">Comprehensive Bibliography</h1>
+<p>This review is based on a comprehensive search of primary literature
+and database records across Scopus, Web of Science, Google Scholar,
+PubMed, and ResearchGate. All primary sources and key database entries
+mentioning <em>Thermokryptus</em> have been compiled and
+cross-referenced.</p>
+<ol>
+<li><p><strong>Eloe-Fadrosh, E. A., et al. (2016).</strong> Global
+metagenomic survey reveals a new bacterial candidate phylum in
+geothermal springs. <em>Nature Communications, 7</em>, 10476.<span
+class="citation" data-cites="ref5"></span> (DOI:
+10.1038/ncomms10476)</p></li>
+<li><p><strong>NCBI Genome Assembly Record for ’Candidatus Thermokryptus
+mobilis’ genome assembly JGI-1.</strong><span class="citation"
+data-cites="ref2"></span> (ID: GCF_900070205.1)</p></li>
+<li><p><strong>NCBI BioSample record for ’Candidatus Thermokryptus
+mobilis’ GFM JGI-1.</strong><span class="citation"
+data-cites="ref2"></span> (ID: SAMN03436303)</p></li>
+<li><p><strong>NCBI BioProject record for the global metagenomic survey
+of geothermal springs.</strong><span class="citation"
+data-cites="ref5"></span> (ID: PRJEB11785)</p></li>
+<li><p><strong>SeqCode Registry record for ’<em>Kryptonium mobile</em>’
+(GCA_900070205.1).</strong><span class="citation"
+data-cites="ref1"></span> (ID: sc|0000027)</p></li>
+<li><p><strong>Oren, A. (2025).</strong> Candidatus List No. 6.
+Notification of new names and new combinations previously effectively,
+but not validly, published. <em>International Journal of Systematic and
+Evolutionary Microbiology</em>.<span class="citation"
+data-cites="ref1"></span> (ID: PMC12281948)</p></li>
+<li><p><strong>Supplementary Information for Eloe-Fadrosh et al.
+(2016).</strong><span class="citation" data-cites="ref1"></span> (DOI:
+10.1038/ncomms10476)</p></li>
+<li><p><strong>Tatusova, T., et al. (2014).</strong> RefSeq microbial
+genomes database: new representation and annotation strategy.
+<em>Nucleic Acids Research, 42(D1)</em>, D553-D559. (ID:
+24316578)</p></li>
+<li><p><strong>Preprint: Biogenesis and Function of c-type Cytochromes
+in the... (2022).</strong> (DOI: 10.1101/2022.01.26.477811)</p></li>
+</ol>
+<div class="thebibliography">
+<p><span>13</span> <a
+href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12281948/"><em>Candidatus
+List No. 6 - PMC</em></a>.</p>
+<p><a
+href="https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_900070205.1"><em>NCBI
+Datasets - Candidatus Thermokryptus mobilis genome
+assembly</em></a>.</p>
+<p><a
+href="https://www.biorxiv.org/content/10.1101/2022.01.26.477811v1.full.pdf"><em>Biogenesis
+and Function of c-type Cytochromes in the ...</em></a>.</p>
+<p><a
+href="https://hgdownload.soe.ucsc.edu/hubs/GCF/900/070/205/GCF_900070205.1/GCF_900070205.1_assembly_report.txt"><em>UC
+Santa Cruz UCSC GCF_900070205.1 Assembly Report</em></a>.</p>
+<p><a
+href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4737851/"><em>PMC4737851:
+Global metagenomic survey reveals a new bacterial candidate phylum in
+geothermal springs</em></a>.</p>
+<p><a
+href="https://ontosight.ai/glossary/term/candidatus-thermokryptus-mobilis-bacteria-species--67a0e9b16c3593987a50f139"><em>Candidatus
+Thermokryptus mobilis Bacteria Species</em></a>.</p>
+<p><a
+href="https://en.wikipedia.org/wiki/Kryptonia"><em>Kryptonia</em></a>.</p>
+<p><a
+href="https://hgdownload.soe.ucsc.edu/hubs/GCF/900/070/205/GCF_900070205.1/html/GCF_900070205.1_JGI_assembly.description.html"><em>GCF_900070205.1
+JGI assembly description</em></a>.</p>
+<p><a href="https://registry.seqco.de/genomes/27"><em>Genome sc|0000027
+| SeqCode Registry</em></a>.</p>
+<p><a
+href="https://hedlund.faculty.unlv.edu/publications/Costa_2009.pdf"><em>[PDF]
+Microbiology and geochemistry of great boiling and mud hot springs
+...</em></a>.</p>
+<p><a
+href="https://www.researchgate.net/publication/306541930_Supplementary_Information"><em>Supplementary
+Information</em></a>.</p>
+<p><a
+href="https://archive.jgi.doe.gov/uncovering-hidden-microbial-lineages-kryptonia-from-hot-springs/"><em>Uncovering
+Hidden Microbial Lineages from Hot Springs</em></a>.</p>
+<p><a href="https://alphafold.ebi.ac.uk/entry/A0A7V2L9D5"><em>AlphaFold
+Protein Structure Database</em></a>.</p>
+</div>
+</body>
+</html>

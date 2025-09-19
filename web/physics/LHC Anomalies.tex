@@ -1,0 +1,553 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{natbib}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{parskip}
+
+\geometry{margin=1in}
+
+% Custom commands for citations
+\newcommand{\citehep}[1]{\cite{#1}}
+
+% Title page setup
+\title{\textbf{Physics-Informed Foundation Models for Robust, Real-Time Anomaly Detection in the LHC Trigger System}}
+\author{}
+\date{}
+
+% Header and footer
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Physics-Informed Foundation Models}
+\lhead{LHC Trigger System}
+\cfoot{\thepage}
+
+\begin{document}
+
+\maketitle
+
+\section*{Abstract}
+
+The search for new physics at the Large Hadron Collider (LHC) is entering a new era of data intensity, particularly with the High-Luminosity upgrade, where the risk of discarding undiscovered phenomena at the trigger level is a major concern \citehep{1}. Current unsupervised and weakly supervised anomaly detection methods, while powerful in offline analyses, largely fail to meet the extreme low-latency and computational constraints of the online trigger systems. Furthermore, they face significant challenges with robustness to simulation-to-real-world domain shifts and systematic uncertainties. 
+
+To address these limitations, we propose a novel framework based on a Physics-Informed Foundation Model for real-time anomaly detection. This model integrates fundamental physical principles, such as Lorentz equivariance and permutation invariance, directly into a hardware-aware neural architecture (e.g., efficient Transformers or Spiking Neural Networks) \citehep{2}. The training strategy employs a two-stage approach: large-scale self-supervised pretraining on unlabeled collision data to learn a robust, general-purpose representation, followed by refinement using weak supervision. 
+
+We hypothesize that this approach will enable effective anomaly detection within the microsecond-to-millisecond latency budget of the LHC's trigger, significantly improving sensitivity to a broad range of new physics signatures. By learning representations that are inherently more robust to systematic effects and providing more interpretable outputs, this work aims to substantially increase the discovery potential of the LHC experiments.
+
+\section*{Executive Summary}
+
+This research proposes a novel framework to address a critical challenge in high-energy physics: the risk of missing new discoveries at the Large Hadron Collider (LHC) due to immense data volumes and the limitations of current real-time data filtering systems. As the LHC's intensity increases, particularly with the High-Luminosity upgrade, existing anomaly detection methods struggle with the speed, efficiency, and robustness required for online trigger systems. Potentially groundbreaking physics signatures may be irrevocably lost before they can be analyzed.
+
+The central innovation is the development of a \textbf{Physics-Informed Foundation Model}, a large, versatile, pre-trained system designed specifically for particle physics \citehep{2}. Unlike task-specific models, this approach deeply integrates fundamental physics principles like Lorentz equivariance and permutation invariance directly into its architecture. By pre-training on vast amounts of unlabeled data using a self-supervised objective called Masked Particle Modeling, the model learns a general-purpose, physically consistent representation of particle collision events \citehep{3}.
+
+We hypothesize that this approach will overcome the key limitations of current methods by enabling effective, real-time anomaly detection within the trigger system's microsecond-to-millisecond latency budget. The physics-informed design is expected to yield representations that are more robust to systematic uncertainties and the gap between simulation and real data \citehep{2}. The ultimate goal is to significantly expand the LHC's discovery potential, enhancing sensitivity to a broad range of new physics, including dark photons, heavy resonances, and long-lived particles, and providing more interpretable results for physicists to validate.
+
+\section{Introduction: The Challenge of Discovery in the High-Luminosity LHC Era}
+
+The search for physics beyond the Standard Model (BSM) at the Large Hadron Collider (LHC) is increasingly reliant on model-agnostic search strategies. As the collider enters the High-Luminosity (HL-LHC) era, the sheer volume of data presents both an unprecedented opportunity and a significant challenge: how to identify rare, unexpected signals of new physics without a priori assumptions about their nature, while operating within the extreme constraints of the data acquisition system.
+
+\subsection{State-of-the-Art in Anomaly Detection}
+
+The period from 2020 to 2025 has seen a dramatic rise in the development of unsupervised and weakly supervised machine learning methods for model-agnostic BSM searches \citehep{4}. These approaches aim to overcome the limitations of traditional searches, which are often sensitive to only a narrow range of predefined signal hypotheses. The core strategy involves training models on known Standard Model (SM) background processes to identify events that deviate from these learned expectations.
+
+Foundational techniques include Autoencoders (AEs) and Variational Autoencoders (VAEs), which flag anomalies based on high reconstruction error, later enhanced by Normalizing Flows (NFs) for better likelihood evaluation \citehep{4}. Weakly supervised methods, particularly Classification Without Labels (CWoLa), have been successfully deployed by collaborations like ATLAS for dijet resonance searches \citehep{5}. Recognizing that collision events are fundamentally point clouds, Graph Neural Networks (GNNs) and models like ParticleNet have become powerful tools that naturally handle event structure and symmetries \citehep{6}. More recently, generative models like Diffusion Models and quantum-inspired approaches are being explored for their potential to enhance sensitivity and enable low-latency deployment \citehep{7,8}.
+
+\subsection{Survey of Current Methodologies}
+
+The landscape of anomaly detection methods in high-energy physics is diverse and rapidly evolving \citehep{9,10,11}. Key categories include:
+
+\begin{itemize}
+    \item \textbf{Density-based models:} This family includes Autoencoders (AEs), Variational Autoencoders (VAEs), and their variants like GAN-AEs and SNN-based AEs \citehep{4}.
+    \item \textbf{Normalizing Flows (NFs):} Architectures like Masked Autoregressive Flow (MAF) are used for explicit density estimation.
+    \item \textbf{Modern Generative Models:} Diffusion Models are an emerging and powerful class of generative models being adapted for anomaly detection \citehep{7,8}.
+    \item \textbf{Weakly Supervised Techniques:} These are prominently represented by Classification Without Labels (CWoLa) and its derivatives like SALAD (Searching for Anomalies with Labeled-Anomaly Data) \citehep{5,4}.
+    \item \textbf{Particle-Set Architectures:} To process the fundamental structure of collision events, methods include Graph Neural Networks (GNNs), Particle Flow Networks (PFNs), and specialized architectures like ParticleNet and various Transformer-based models (e.g., Particle Transformer) \citehep{6}.
+\end{itemize}
+
+\subsection{Critical Limitations of Existing Approaches}
+
+Despite their success in offline analysis, current methods face several critical limitations that hinder their use for real-time discovery \citehep{9,10}:
+
+\begin{itemize}
+    \item \textbf{Trigger Compatibility:} The most significant challenge is that complex deep learning models have inference latencies far exceeding the strict budgets of the LHC's Level-1 ($\sim\mu$s) and High-Level ($\sim$ms) triggers. This means potentially anomalous events may be irrevocably discarded before being saved for analysis \citehep{7}.
+    \item \textbf{Sim-to-Real Domain Shift:} Models are typically trained on Monte Carlo simulations, which are imperfect representations of reality. This domain shift can lead to degraded performance and reliability when applied to actual detector data.
+    \item \textbf{Statistical Control:} Achieving robust statistical control remains a challenge. This includes ensuring anomaly scores are well-calibrated against systematic uncertainties, properly accounting for the look-elsewhere effect in model-agnostic searches, and providing valid statistical inference.
+    \item \textbf{Interpretability:} Many models operate as `black boxes', making it difficult for physicists to understand \textit{why} an event was flagged as anomalous---a crucial step for validating any potential discovery \citehep{7,8}.
+\end{itemize}
+
+\section{A New Paradigm: Physics-Informed Foundation Models}
+
+To overcome the limitations of current methods, we propose a new approach centered on a large, pre-trained, and physically consistent foundation model. This paradigm shifts from developing narrow, task-specific models to creating a general-purpose system that understands the fundamental `language' of particle physics.
+
+\subsection{Central Innovation: A General-Purpose Physics Model}
+
+The central innovation of this research is the development of a \textbf{Physics-Informed Foundation Model} for High-Energy Physics (HEP) \citehep{2,3}. Unlike traditional models, this foundation model is designed as a large, versatile, pre-trained system that learns a general-purpose, physically consistent representation of particle collision events. Its novelty lies in the deep integration of fundamental physics principles (inductive biases)---such as Lorentz equivariance, permutation invariance, and conservation laws---directly into the model's architecture and its self-supervised training objectives \citehep{12,13,14}. This creates a model that is inherently more robust and generalizable across various downstream tasks, with a primary focus on anomaly detection.
+
+\subsection{Primary Hypothesis: Enabling Real-Time, Robust Discovery}
+
+We hypothesize that a Physics-Informed Foundation Model, designed from the ground up for computational efficiency and physical consistency, can overcome the critical limitations of current anomaly detection methods and enable effective, real-time discovery of new physics directly in the LHC's data acquisition and trigger systems \citehep{15,16}. By pre-training on vast quantities of unlabeled data with physics-motivated self-supervised tasks (e.g., masked four-vector prediction), the model will learn a robust latent space that is inherently better at distinguishing subtle anomalies from complex Standard Model backgrounds, even under the constraints of online processing \citehep{3,2}.
+
+\subsection{Supporting Hypotheses: Trigger Compatibility, Robustness, and Discovery Power}
+
+Our primary hypothesis is supported by three key sub-hypotheses:
+
+\begin{enumerate}
+    \item \textbf{Hypothesis on Trigger-Level Deployment:} By co-designing the model architecture with hardware constraints in mind---utilizing efficient components like Spiking Neural Networks (SNNs), Tensor Networks, or optimized Transformers---it is possible to achieve inference latencies compatible with the LHC's Level-1 or High-Level Trigger ($\sim\mu$s to $\sim$ms) \citehep{15}. This will allow for the deployment of a powerful, model-agnostic search at the earliest stages of data processing, preventing the loss of unexpected physics signatures \citehep{17}.
+    
+    \item \textbf{Hypothesis on Robustness to Systematics and Domain Shift:} By explicitly encoding physical symmetries (e.g., Lorentz equivariance) that are invariant between simulation and reality, the foundation model will learn representations that are intrinsically more robust to sim-to-real domain shifts and less sensitive to detector-related systematic uncertainties \citehep{2,12,14,13,18}. This will lead to better-calibrated anomaly scores and more reliable performance on real data.
+    
+    \item \textbf{Hypothesis on Increased Discovery Power and Interpretability:} The physics-informed nature of the model will structure its latent space to more effectively separate new physics signals from background noise, leading to a higher discovery significance \citehep{16,19}. Furthermore, because the model is built on physical principles, its anomalous predictions will be more interpretable; flagged events can be analyzed in terms of which physical consistencies they violate, providing a clear path for physicist validation and interpretation \citehep{3,20,21}.
+\end{enumerate}
+
+\section{Proposed Architecture: The Lorentz-Equivariant Particle Transformer}
+
+To realize the vision of a physics-informed foundation model, we propose a specific neural architecture that combines the power of Transformers with the fundamental symmetries of spacetime.
+
+\subsection{Candidate Architecture and Design}
+
+The proposed model is a \textbf{Lorentz-Equivariant Particle Transformer}. This architecture builds upon the success of permutation-invariant Transformer models like the Particle Transformer (ParT), which have demonstrated strong performance on large-scale jet datasets \citehep{2}. The core innovation is the integration of Lorentz-equivariant layers, similar to those in models like LorentzNet or the Lorentz-Equivariant Geometric Algebra Transformer (L-GATr) \citehep{12,22}. These layers replace standard self-attention blocks with operations that are explicitly equivariant under Lorentz transformations (boosts and rotations). The model will take an unordered set of particle four-vectors (a particle cloud) as input and process them to produce a latent representation of the entire collision event for anomaly detection \citehep{23}.
+
+\subsection{Embedding Fundamental Physical Symmetries}
+
+The architecture is designed to explicitly embed two fundamental physical symmetries:
+
+\begin{itemize}
+    \item \textbf{Permutation Invariance:} As collision events are unordered sets of particles, the Transformer's attention mechanism naturally handles permutation invariance, meaning the output is independent of the input particle order \citehep{2}.
+    \item \textbf{Lorentz Equivariance:} The model's core building blocks will be equivariant to transformations under the Lorentz group \citehep{12}. This means that if the input four-vectors are boosted or rotated, the internal representations will transform in a corresponding, predictable way, and the final scalar output (e.g., an anomaly score) will be invariant. This powerful inductive bias ensures predictions are consistent with special relativity.
+\end{itemize}
+
+\subsection{Self-Supervised Objective: Masked Particle Modeling}
+
+The primary self-supervised learning task for pretraining will be \textbf{Masked Particle Modeling (MPM)} \citehep{23}. Analogous to Masked Language Modeling in NLP, a random subset of particles within each event will be `masked' by replacing their four-vector information with a special token. The model is then trained to predict the four-vectors of these masked particles based on the context provided by the unmasked particles. This objective forces the model to learn a deep, contextual understanding of the correlations and structures inherent in Standard Model physics (e.g., jet formation, momentum conservation) without requiring any labels, creating a powerful, general-purpose representation of `normal' physics events.
+
+\subsection{Scalability and Efficiency for the HL-LHC}
+
+The architecture is designed for the extreme data environment of the High-Luminosity LHC (HL-LHC). The inherent scalability of the Transformer architecture addresses high event multiplicity and pileup \citehep{2}. For trigger-level deployment, the model will be co-designed with hardware constraints in mind, exploring techniques like efficient attention, quantization, and knowledge distillation \citehep{23,22,12}. Inspiration will be drawn from architectures like Spiking Neural Networks (SNNs) and Tensor Networks (TNs) for low-latency inference on FPGAs, with the goal of running in the High-Level Trigger (HLT) or producing a compressed representation within its $\sim$100 ms latency budget.
+
+\section{Methodology: Data, Training, and Statistical Framework}
+
+A rigorous methodology will be employed for data handling, model training, and statistical analysis to ensure the validity and robustness of the results.
+
+\subsection{Datasets and Benchmarks}
+
+The research will primarily use publicly available datasets to ensure reproducibility and comparability:
+
+\begin{itemize}
+    \item \textbf{LHC Open Data:} We will utilize the \textbf{CMS 2015 Run 2 Open Data}, comprising 2.24 fb$^{-1}$ of 13 TeV proton-proton collision data, and the full \textbf{ATLAS Run 2 Open Data} release (139 fb$^{-1}$ at 13 TeV) \citehep{24,25}.
+    \item \textbf{Community Benchmarks:} For standardized comparison, the model will be evaluated on the \textbf{LHC Olympics 2020 (LHCO)} dataset and the \textbf{Dark Machines Anomaly Detection Challenge} dataset, which includes over 1 billion simulated events and a blinded `Secret dataset' for unbiased evaluation \citehep{26,27,28}.
+\end{itemize}
+
+\subsection{Event Representation and Signal Injection}
+
+Collision events will be represented as \textbf{particle clouds}, where each event is an unordered set of its constituent particles described by their four-vector ($p_T$, $\eta$, $\phi$, $m$) and other properties. For model input, events will be processed into fixed-length sequences of the leading $N$ particles (e.g., $N=100$) ordered by transverse momentum ($p_T$).
+
+To evaluate discovery potential, a diverse set of synthetic Beyond the Standard Model (BSM) signals will be injected into background datasets using tools like MadGraph, Pythia, and Delphes. These signals will include localized resonances (e.g., $Z' \rightarrow \ell\ell$), R-parity-violating (RPV) supersymmetry, exotic signatures like long-lived particles (LLPs), and dark sector models.
+
+\subsection{Data Handling and Blinding Protocol}
+
+A rigorous data handling protocol will be followed. Data will be split into training, validation, and testing sets. The bulk of unlabeled data will be used for self-supervised pretraining. For evaluation, specific signal and control regions will be defined. A strict \textbf{data blinding protocol} will be enforced, where the model is developed without access to the final signal region data. This blinded data will only be unsealed once the entire analysis procedure is finalized.
+
+\subsection{A Three-Phase Training Strategy}
+
+The model will be trained using a sophisticated three-phase strategy designed to maximize performance and robustness.
+
+\subsubsection{Phase 1: Self-Supervised Pretraining}
+
+The initial phase involves self-supervised pretraining of the Lorentz-Equivariant Transformer on the largest available unlabeled dataset. Using the \textbf{Masked Particle Modeling (MPM)} objective, the model will learn to predict masked particle four-vectors, forcing it to learn the complex correlations of Standard Model physics and creating a foundational, transferable representation of normal events \citehep{23}.
+
+\subsubsection{Phase 2: Weak Supervision Refinement}
+
+Following pretraining, the model will be refined using \textbf{Classification Without Labels (CWoLa)} \citehep{5}. For a given search, the model will be fine-tuned to classify events from a signal-rich target region versus a background-dominated reference region. This teaches the classifier to optimally distinguish the potential signal component without ever seeing pure, labeled signal events, yielding a powerful, refined anomaly score.
+
+\subsubsection{Phase 3: Domain Adaptation}
+
+To bridge the sim-to-real gap, an \textbf{OmniFold-style iterative reweighting} technique will be employed \citehep{29}. The model will be used as a classifier to distinguish between simulated and real data in a control region. The resulting likelihood ratio is used to calculate per-event weights that correct the simulation to better match real data. This iterative process ensures the anomaly score is robust against simulation mismodeling.
+
+\subsection{Statistical Framework for Discovery}
+
+The analysis will be grounded in the standard statistical framework of high-energy physics to ensure rigorous and interpretable results.
+
+\subsubsection{Hypothesis Formulation and Test Statistic}
+
+The statistical test will compare the null hypothesis ($H_0$: data is background-only) against the alternative hypothesis ($H_1$: data contains a BSM signal) \citehep{30,31,32}. The primary test statistic will be the profile likelihood ratio, $q_0$, constructed from the distribution of a discriminating variable (e.g., invariant mass) in bins of the model's anomaly score \citehep{30,31,32}. The local p-value will be calculated from the significance $Z = \sqrt{q_0}$, relying on Wilks' theorem, with its assumptions verified by pseudo-experiments.
+
+\subsubsection{Handling the Look-Elsewhere Effect}
+
+Since the search is performed over a continuous range, the look-elsewhere effect (LEE) must be corrected. The local p-value will be converted to a global p-value by calculating a trial factor using the framework of Gross and Vitells \citehep{33,34}. This quantifies the probability of observing an excess anywhere in the searched parameter space.
+
+\subsubsection{Treatment of Systematic Uncertainties}
+
+All relevant systematic uncertainties (detector effects, theoretical modeling) will be incorporated into the likelihood function as nuisance parameters \citehep{31,30,32,33,34}. Their impact will be handled by profiling the likelihood, which constrains the uncertainties using the data itself and marginalizes their effect on the final significance calculation.
+
+\section{Evaluation, Validation, and Interpretability}
+
+A multi-faceted plan will ensure the model is not only performant but also robust, well-calibrated, and understandable to physicists.
+
+\subsection{Evaluation Plan and Metrics}
+
+\subsubsection{Baseline Models for Comparison}
+
+The proposed model will be benchmarked against a comprehensive suite of state-of-the-art models in unsupervised and weakly supervised anomaly detection \citehep{10,9,11}. This includes:
+\begin{itemize}
+    \item Standard Autoencoders (AE, VAE) \citehep{35}
+    \item Normalizing Flow models (MAF, Glow)
+    \item Generative Diffusion Models \citehep{36}
+    \item Specialized particle-cloud architectures (ParticleNet, PFN)
+    \item Weakly supervised methods (CWoLa)
+\end{itemize}
+
+\subsubsection{Primary Performance Metrics}
+
+Performance will be assessed using a combination of physics-oriented and machine learning metrics:
+\begin{itemize}
+    \item \textbf{Physics Significance:} The primary metric will be the Significance Improvement Characteristic (SIC), defined as $\varepsilon_S / \sqrt{\varepsilon_B}$ (signal efficiency / sqrt(background efficiency)) \citehep{35}.
+    \item \textbf{Classification Performance:} Area Under the ROC Curve (AUC) and Average Precision (AP) will be used for granular assessment \citehep{35}.
+    \item \textbf{Model Calibration:} Assessed using the Expected Calibration Error (ECE).
+    \item \textbf{Computational Performance:} Inference latency and memory footprint will be measured to evaluate trigger-level feasibility.
+\end{itemize}
+
+\subsubsection{Robustness and Generalization Tests}
+
+The model will undergo rigorous stress tests to evaluate its robustness and generalization \citehep{10,9,11,36}. This includes testing against systematic uncertainties, Monte Carlo mismodeling, and high pileup conditions. Generalization will be tested by training on one set of signals and evaluating on different, unseen anomaly types, such as those in the LHC Olympics `Black Box' datasets, to ensure the model is truly model-agnostic \citehep{35}.
+
+\subsection{Uncertainty Quantification and Calibration}
+
+\subsubsection{Uncertainty Quantification Techniques}
+
+To estimate model uncertainty, we will use \textbf{Deep Ensembles} as the primary technique, which involves training multiple model instances and averaging their predictions. As a more computationally efficient alternative, we will investigate \textbf{Evidential Deep Learning (EDL)}, particularly variants like Information Bottleneck EDL (IB-EDL), which are designed to produce less overconfident predictions and improve out-of-distribution detection \citehep{37}.
+
+\subsubsection{Framework for Error Rate Guarantees}
+
+To provide rigorous statistical guarantees, we will employ the framework of \textbf{Conformal Prediction (CP)}. CP produces prediction sets guaranteed to contain the true outcome with a user-specified probability. To handle the sim-to-real domain shift, we will use adaptive methods like \textbf{Entropy-scaled Conformal Prediction (ECP)}, which leverage unlabeled test data to maintain coverage guarantees \citehep{38,39}. We will also explore \textbf{Conformal Risk Control (CRC)} to provide upper bounds on false negative and false positive rates \citehep{40}.
+
+\subsubsection{Calibration Diagnostics}
+
+Model calibration will be rigorously diagnosed. For probabilistic outputs, we will use reliability diagrams and calculate the Expected Calibration Error (ECE). For Bayesian or likelihood-free components, we will use \textbf{Simulation-Based Calibration (SBC)}. This involves checking that ranks of ground-truth parameters are uniformly distributed under their inferred posteriors, with deviations from uniformity providing specific diagnoses of miscalibration \citehep{41}.
+
+\subsection{Physics Validation and Interpretability}
+
+\subsubsection{Event-Level and Feature-Level Explanations}
+
+To explain model decisions, we will generate saliency maps (`saliency clouds') to highlight which particles most influenced an anomaly score \citehep{42}. For the Transformer architecture, we will visualize internal attention maps to verify that the model learns physically meaningful relationships \citehep{43}. Feature-level importance will be determined using methods based on Shapley values, such as GraphSHAP, which are adapted for the structured data of LHC events \citehep{44,45,42,43,44,45,46}.
+
+\subsubsection{Physics Validation and Closure Tests}
+
+The model will undergo extensive validation to ensure its behavior is consistent with known physics \citehep{44,43,45,46,42}. This includes: (1) \textbf{Symmetry-consistency tests} to verify that outputs respect symmetries like Lorentz invariance. (2) \textbf{Closure tests} using known SM resonances (e.g., Z boson), verifying they are not flagged as anomalous. (3) \textbf{Null-injection studies}, where simulated background is injected into real data to confirm no artificial signals are created.
+
+\section{Projected Impact and Broader Applications}
+
+This research is poised to have a significant impact on the LHC physics program and potentially on other scientific fields.
+
+\subsection{Projected Sensitivity to New Physics}
+
+The proposed approach will be benchmarked for sensitivity to several high-interest BSM scenarios \citehep{47}:
+\begin{itemize}
+    \item \textbf{Dark Photons (Z$_D$):} Targeting a wide mass range from GeV to TeV scales, including sensitivity for forward experiments like FASER \citehep{48,49}.
+    \item \textbf{New Heavy Neutral Gauge Bosons (Z'):} Probing for high-mass resonances decaying to lepton pairs.
+    \item \textbf{R-Parity Violating (RPV) Supersymmetry (SUSY):} Targeting signatures with high jet multiplicity.
+    \item \textbf{Long-Lived Particles (LLPs):} Identifying anomalies associated with displaced vertices or jets.
+\end{itemize}
+
+\subsection{Expected Gains in BSM Parameter Space}
+
+The model is projected to significantly expand the accessible parameter space for new physics searches with the full HL-LHC dataset \citehep{47}.
+\begin{itemize}
+    \item \textbf{Dark Photons:} We project an improvement by a factor of 6 to 7 in constraints on the kinetic mixing parameter ($\varepsilon$), reaching sensitivities down to $\varepsilon \approx 10^{-4}$ for masses between 15 GeV and 2 TeV \citehep{49}.
+    \item \textbf{Z' Bosons:} The search reach for heavy Z' bosons is expected to extend to masses up to 7.5 TeV \citehep{48}.
+    \item \textbf{General Anomaly Searches:} The model is expected to increase discovery significance by up to 3$\sigma$ in regions where other methods are not sensitive, demonstrating a broad enhancement of discovery potential.
+\end{itemize}
+
+\subsection{Pathway to Integration in LHC Analyses}
+
+A multi-stage pathway is planned for practical integration into LHC workflows \citehep{47,48,49}:
+\begin{enumerate}
+    \item \textbf{Trigger Deployment:} A lightweight version will be developed for FPGAs in the Level-1 trigger, with a more complex version in the High-Level Trigger (HLT).
+    \item \textbf{Offline Analysis Integration:} The full model will be integrated into ATLAS and CMS offline frameworks to flag anomalous events for inspection.
+    \item \textbf{Interface with Traditional Analyses:} The model's anomaly score will be used as a new discriminating variable to augment existing searches, such as in `bump hunts' or larger likelihood fits.
+    \item \textbf{Collaboration and Reproducibility:} The workflow will be containerized (e.g., Docker, REANA) and analysis logic preserved (e.g., Rivet, HEPData) to ensure reproducibility \citehep{50}.
+\end{enumerate}
+
+\subsection{Potential Cross-Disciplinary Applications}
+
+The anomaly detection framework is broadly applicable to other large-scale scientific experiments \citehep{51,52,53,54}.
+\begin{itemize}
+    \item \textbf{Astrophysics:} The methods could be adapted to search for novel transient events or anomalous structures in large astronomical surveys from instruments like JWST or ZTF.
+    \item \textbf{Other Experiments:} In \textbf{neutrino physics} (e.g., DUNE, IceCube), these techniques could distinguish rare signals from backgrounds. In \textbf{condensed-matter physics}, they could identify novel quantum phases in materials characterization data \citehep{51}.
+\end{itemize}
+
+\section{Conclusion}
+
+This research proposes the development of a novel physics-informed foundation model for unsupervised anomaly detection, designed to significantly advance the search for new physics at the LHC \citehep{2}. The key contribution is a holistic approach that integrates state-of-the-art machine learning with fundamental physical principles like Lorentz equivariance \citehep{13}. By leveraging self-supervised pretraining, weak supervision, and domain adaptation, the model will learn a robust representation of Standard Model processes, improving generalization and discovery power. 
+
+The expected outcome is a highly sensitive and interpretable tool deployable in both real-time triggers and offline analyses. By flagging previously unseen event topologies, this work has the potential to expand the LHC's discovery reach into uncharted territory, enabling the discovery of new particles and interactions and deepening our understanding of the fundamental laws of the universe.
+
+\section{Reproducibility and Ethics Statement}
+
+This research is founded on a commitment to transparency, integrity, and open science.
+
+\subsection{Open Science Commitments}
+
+This research is committed to the principles of Open Science to ensure full reproducibility and community engagement \citehep{55,56}. We will release all relevant research products publicly, including open-source code, pretrained models, and datasets, following the FAIR (Findable, Accessible, Interoperable, Reusable) principles \citehep{57}. The computational environment will be fully specified using containerization (e.g., Docker) and workflow systems (e.g., REANA) to guarantee exact replication.
+
+\subsection{Computational and Carbon Footprint Transparency}
+
+We recognize the environmental impact of large-scale computational research and commit to full transparency \citehep{55,56}. The compute budget, hardware used, and total training time will be tracked and reported. We will use tools like the `ML CO2 Impact Calculator' to estimate the carbon footprint, and the final publication will include an impact statement detailing energy consumption and CO2-equivalent emissions.
+
+\subsection{Research Integrity and Risk Mitigation}
+
+To ensure the highest level of research integrity, we will adopt a rigorous, pre-specified methodology using a pre-registration framework like the Open Science Framework (OSF) or a `Registered Report' format \citehep{58,59,60}. This pre-analysis plan will document hypotheses and procedures before the final analysis to prevent p-hacking and selective reporting \citehep{55,56,57}. A risk assessment will address false discoveries, bias amplification, and potential misuse.
+
+\bibliographystyle{plainnat}
+\begin{thebibliography}{60}
+
+\bibitem{1}
+Review of Machine Learning for Real-Time Analysis at the Large Hadron Collider experiments.
+\url{https://arxiv.org/html/2506.14578}
+
+\bibitem{2}
+Physics-informed foundation model architectures for unsupervised discovery in LHC events.
+\url{https://arxiv.org/html/2202.03772v3}
+
+\bibitem{3}
+Bumblebee: Foundation Model for Particle Physics Discovery.
+\url{https://arxiv.org/html/2412.07867v1}
+
+\bibitem{4}
+Comparing Weak- and Unsupervised Methods for Resonant Anomaly Detection.
+\url{https://arxiv.org/abs/2104.02092}
+
+\bibitem{5}
+Learning from mixed samples in high energy physics.
+\url{https://arxiv.org/abs/1708.02949}
+
+\bibitem{6}
+CMS DP-2024/066: A unified approach for jet tagging in Run 3 at s=13.6 TeV in CMS.
+\url{https://cds.cern.ch/record/2904702/files/DP2024_066.pdf}
+
+\bibitem{7}
+A Survey on Diffusion Models for Anomaly Detection.
+\url{https://arxiv.org/abs/2501.11430}
+
+\bibitem{8}
+On Diffusion Modeling for Anomaly Detection.
+\url{https://arxiv.org/html/2305.18593v3}
+
+\bibitem{9}
+Machine learning for anomaly detection in particle physics.
+\url{https://www.sciencedirect.com/science/article/pii/S2405428324000017}
+
+\bibitem{10}
+Machine learning for anomaly detection in particle physics.
+\url{http://sciencedirect.com/science/article/pii/S2405428324000017}
+
+\bibitem{11}
+A comparative study of anomaly detection methods for ...
+\url{https://www.sciencedirect.com/science/article/pii/S0098135423001333}
+
+\bibitem{12}
+[2411.00446] A Lorentz-Equivariant Transformer for All of the LHC.
+\url{https://arxiv.org/abs/2411.00446}
+
+\bibitem{13}
+Lorentz-Equivariant Quantum Graph Neural Network for High-Energy Physics.
+\url{https://arxiv.org/abs/2411.01641}
+
+\bibitem{14}
+SE(3)-Transformer - Fabian Fuchs.
+\url{https://fabianfuchsml.github.io/se3transformer/}
+
+\bibitem{15}
+Review of Machine Learning for Real-Time Analysis at the Large ...
+\url{https://arxiv.org/html/2506.14578v1}
+
+\bibitem{16}
+Machine Learning for jets - IRIS-HEP.
+\url{http://iris-hep.org/projects/ml4jets.html}
+
+\bibitem{17}
+7.3: Collisions.
+\url{https://phys.libretexts.org/Bookshelves/University_Physics/Physics_(Boundless)/7%3A_Linear_Momentum_and_Collisions/7.3%3A_Collisions}
+
+\bibitem{18}
+Learning inter-atomic forces with an SE(3)-Transformer ...
+\url{https://physics.byu.edu/docs/thesis/1508}
+
+\bibitem{19}
+Reconstructing particles in jets using set transformer and ...
+\url{https://link.springer.com/article/10.1140/epjc/s10052-023-11677-7}
+
+\bibitem{20}
+Quantum Representation Learning on LHC-HEP Dataset.
+\url{https://medium.com/@sanya.nanda/quantum-contrastive-learning-on-lhc-hep-dataset-1b3084a0b141}
+
+\bibitem{21}
+Self-Supervised Learning for End-to-End Particle ...
+\url{https://ml4sci.org/gsoc/2024/proposal_E2E3.html}
+
+\bibitem{22}
+Lorentz-Boosted Jets and Graph Neural Networks in Jet Physics.
+\url{http://arxiv.org/pdf/2008.06064}
+
+\bibitem{23}
+Masked Particle Modeling on Sets: Towards Self-Supervised High Energy Physics Foundation Models.
+\url{https://arxiv.org/html/2401.13537v3}
+
+\bibitem{24}
+CMS First CMS Open Data from LHC Run 2 Released.
+\url{https://cms.cern/news/first-cms-open-data-lhc-run-2-released}
+
+\bibitem{25}
+ATLAS Open Data.
+\url{https://atlas.cern/Resources/Opendata}
+
+\bibitem{26}
+The Dark Machines Anomaly Score Challenge: Benchmark Data and Model Independent Event Classification for the Large Hadron Collider.
+\url{https://arxiv.org/abs/2105.14027}
+
+\bibitem{27}
+The Dark Machines Anomaly Score Challenge.
+\url{https://cds.cern.ch/record/2771263/plots?ln=en}
+
+\bibitem{28}
+The LHC Olympics 2020: A Community Challenge for ...
+\url{https://arxiv.org/abs/2101.08320}
+
+\bibitem{29}
+OmniFold: A Method to Simultaneously Unfold All Observables.
+\url{http://arxiv.org/abs/1911.09107}
+
+\bibitem{30}
+[PDF] Use of the profile likelihood function in searches for new physics.
+\url{https://indico.cern.ch/event/107747/contributions/32691/attachments/24407/35101/cowan.pdf}
+
+\bibitem{31}
+Asymptotic formulae for likelihood-based tests of new physics.
+\url{http://arxiv.org/abs/1007.1727}
+
+\bibitem{32}
+Learning likelihood ratios with neural network classifiers.
+\url{https://link.springer.com/article/10.1007/JHEP02(2024)136}
+
+\bibitem{33}
+Trial factors for the look elsewhere effect in high energy ...
+\url{https://link.springer.com/article/10.1140/epjc/s10052-010-1470-8}
+
+\bibitem{34}
+Trial factors for the look elsewhere effect in high energy physics.
+\url{https://arxiv.org/abs/1005.1891}
+
+\bibitem{35}
+Semi-supervised permutation invariant particle-level anomaly ... - arXiv.
+\url{https://arxiv.org/html/2408.17409v1}
+
+\bibitem{36}
+A Survey on Diffusion Models for Anomaly Detection - arXiv.
+\url{https://arxiv.org/html/2501.11430v4}
+
+\bibitem{37}
+ArXiv: 2502.06351v2.
+\url{https://arxiv.org/html/2502.06351v2}
+
+\bibitem{38}
+Adapting Conformal Prediction to Distribution Shifts Without Labels.
+\url{https://arxiv.org/html/2406.01416v1}
+
+\bibitem{39}
+Conformal Prediction Under Covariate Shift.
+\url{https://arxiv.org/abs/1904.06019}
+
+\bibitem{40}
+CRC-SGAD: Conformal Risk Control for Supervised Graph Anomaly Detection.
+\url{http://arxiv.org/abs/2504.02248}
+
+\bibitem{41}
+Posterior SBC: Simulation-Based Calibration Checking Conditional on Data.
+\url{http://arxiv.org/abs/2502.03279}
+
+\bibitem{42}
+Interpretability in Particle Physics ML: Visualization and Explainability for Charged Particle Tracking.
+\url{https://link.springer.com/article/10.1007/s00371-024-03297-3}
+
+\bibitem{43}
+Attention-based Graph Transformers for Interpretable High Energy Physics.
+\url{https://arxiv.org/html/2501.03432v1}
+
+\bibitem{44}
+A Step Toward Interpretability: Smearing the Likelihood.
+\url{http://arxiv.org/pdf/2501.07643}
+
+\bibitem{45}
+GNNShap: Scalable and Accurate GNN Explanation using Shapley Values.
+\url{https://arxiv.org/abs/2401.04829}
+
+\bibitem{46}
+GNNShap: Scalable and Accurate GNN Explanation using Shapley Values.
+\url{https://arxiv.org/pdf/2401.04829}
+
+\bibitem{47}
+Highlights of the HL-LHC physics projections.
+\url{https://cds.cern.ch/record/2928907/files/ATL-PHYS-PUB-2025-018.pdf}
+
+\bibitem{48}
+Combined constraints on dark photons and discovery prospects at the LHC and the Forward Physics Facility.
+\url{https://arxiv.org/abs/2212.01268}
+
+\bibitem{49}
+Home | FASER: ForwArd Search ExpeRiment at the LHC.
+\url{http://faser.web.cern.ch/}
+
+\bibitem{50}
+A Beginner's Guide to Conducting Reproducible Research.
+\url{https://esajournals.onlinelibrary.wiley.com/doi/10.1002/bes2.1801}
+
+\bibitem{51}
+Self-Supervised Anomaly Detection in Computer Vision and Beyond: A Survey and Outlook.
+\url{http://arxiv.org/abs/2205.05173}
+
+\bibitem{52}
+Contrastive Learning for Anomaly Detection in LHC Data.
+\url{https://arxiv.org/abs/2502.15926}
+
+\bibitem{53}
+CutPaste: Self-Supervised Learning for Anomaly Detection and Localization.
+\url{https://openaccess.thecvf.com/content/CVPR2021/papers/Li_CutPaste_Self-Supervised_Learning_for_Anomaly_Detection_and_Localization_CVPR_2021_paper.pdf}
+
+\bibitem{54}
+Self-Supervised Anomaly Detection With Neural ...
+\url{https://ieeexplore.ieee.org/document/10806806}
+
+\bibitem{55}
+Eleven strategies for making reproducible research and open ...
+\url{https://pmc.ncbi.nlm.nih.gov/articles/PMC10666927/}
+
+\bibitem{56}
+8 Tips to Improve Your Research Reproducibility - Bitesize Bio.
+\url{https://bitesizebio.com/75844/improve-your-research-reproducibility/}
+
+\bibitem{57}
+FAIR Principles for data and AI models in high energy physics research and education.
+\url{https://arxiv.org/abs/2211.15021}
+
+\bibitem{58}
+PNAS Nexus | Oxford Academic.
+\url{https://academic.oup.com/pnasnexus}
+
+\bibitem{59}
+Open Science Framework (OSF): Preregistration forms and ...
+\url{https://guides.temple.edu/c.php?g=1278347&p=9385517}
+
+\bibitem{60}
+[PDF] Pre-Analysis Plan: Title of the study.
+\url{https://www.bitss.org/wp-content/uploads/2015/12/Pre-Analysis-Plan-Template.pdf}
+
+\end{thebibliography}
+
+\end{document}

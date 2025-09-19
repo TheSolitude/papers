@@ -1,0 +1,58 @@
+/* Chemistry page specific styles */
+body {
+    background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #3949ab 100%);
+}
+
+.chem-header {
+    background: linear-gradient(to right, #1a237e, #283593);
+    color: #c5cae9;
+    padding: 2rem 0 1rem 0;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+main {
+    background: rgba(26, 35, 126, 0.95);
+}
+
+.latex-content {
+    background: rgba(40, 53, 147, 0.6);
+    border-left: 6px solid #7986cb;
+    margin: 1rem 0;
+    padding: 1.5rem;
+    border-radius: 8px;
+}
+
+.latex-content a {
+    color: #c5cae9;
+    text-decoration: none;
+    display: block;
+    padding: 0.8rem;
+    margin: 0.5rem 0;
+    background: rgba(57, 73, 171, 0.3);
+    border-radius: 6px;
+    transition: all 0.3s ease;
+}
+
+.latex-content a:hover {
+    background: rgba(57, 73, 171, 0.5);
+    transform: translateX(10px);
+}
+
+.back-link {
+    color: #7986cb;
+    text-decoration: none;
+    font-weight: bold;
+    position: absolute;
+    left: 2rem;
+    top: 2rem;
+    padding: 0.5rem 1rem;
+    background: rgba(26, 35, 126, 0.7);
+    border-radius: 4px;
+    transition: all 0.3s ease;
+}
+
+.back-link:hover {
+    background: rgba(26, 35, 126, 0.9);
+    color: #e8eaf6;
+}

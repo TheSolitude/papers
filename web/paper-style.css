@@ -1,0 +1,50 @@
+/* paper-style.css */
+body {
+    font-family: 'Georgia', serif;
+    line-height: 1.8;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 3rem 2rem;
+}
+
+.container h1, .container h2, .container h3, .container h4, .container h5, .container h6 {
+    font-family: 'Helvetica Neue', sans-serif;
+    font-weight: 700;
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid;
+    padding-bottom: 0.5rem;
+}
+
+.container p {
+    margin-bottom: 1.5rem;
+}
+
+.container a {
+    text-decoration: underline;
+    transition: color 0.2s;
+}
+
+.container a:hover {
+    text-decoration: none;
+}
+
+.back-link {
+    position: fixed;
+    top: 1.5rem;
+    left: 1.5rem;
+    padding: 0.7rem 1.2rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    font-family: 'Helvetica Neue', sans-serif;
+    z-index: 100;
+    transition: all 0.3s ease;
+}

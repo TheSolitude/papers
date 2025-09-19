@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chemistry - Toiab Zahoor</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="chemistry.css">
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+    <header class="chem-header">
+        <h1>Chemistry</h1>
+        <a href="../index.html" class="back-link">&larr; Home</a>
+    </header>
+    <main>
+        <div class="latex-content" id="fileList">
+            <!-- LaTeX/PDF files will be listed here -->
+        </div>
+    </main>
+    <script>
+    // Auto-discover files in the chemistry folder
+    fetch('../list-files.php?category=chemistry')
+        .then(response => response.json())
+        .then(files => {
+            const fileList = document.getElementById('fileList');
+            files.forEach(file => {
+                const link = document.createElement('a');
+                link.href = `view.php?file=${encodeURIComponent(file)}`;
+                link.textContent = file;
+                fileList.appendChild(link);
+                fileList.appendChild(document.createElement('br'));
+            });
+        });
+    </script>
+</body>
+</html>
